@@ -196,6 +196,19 @@ PAGINA = r"""<!doctype html><html lang="it"><head>
  #nuova{margin:4px 14px 8px;padding:11px;background:var(--accent);border-radius:12px}
  .azzera{margin:6px 14px 14px;padding:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13.5px}
  .azzera:hover{background:var(--panel2)}
+ /* rifiniture belle */
+ @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ .composer{transition:border-color .2s,box-shadow .2s}
+ .composer:focus-within{border-color:var(--accent);box-shadow:0 8px 30px rgba(0,0,0,.3),0 0 0 1px var(--accent)}
+ #chat::-webkit-scrollbar{width:11px}
+ #chat::-webkit-scrollbar-thumb{background:var(--line);border-radius:7px;border:3px solid var(--bg)}
+ #chat::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+ .benvenuto{text-align:center;margin:16vh auto 0;max-width:420px;animation:entra .5s ease}
+ .benvenuto .big{font-size:30px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+ .benvenuto .big span{color:var(--accent)}
+ .benvenuto .pic{font-size:15px;color:var(--muted);margin-top:10px}
+ header button{transition:background .15s}
+ .ch{transition:background .12s}
  /* pulsante + per allegare */
  #piu{background:var(--panel2);color:var(--text);width:32px;height:32px;border-radius:50%;border:1px solid var(--line);font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
  #piu:hover{background:var(--line)}
@@ -443,6 +456,10 @@ function rendi(){
  const c=attiva();
  document.getElementById('titolo').textContent=c.titolo||'Nova';
  chat.innerHTML='';
+ if(!c.storia.length){
+  chat.innerHTML='<div class="benvenuto"><div class="big">Ciao, sono <span>Nova</span></div><div class="pic">Chiedimi quello che vuoi ✦</div></div>';
+  rendiLista(); return;
+ }
  for(const m of c.storia){
   if(m.role==='user'){ if(m.content.startsWith('[OUTPUT]')) bolla(m.content,'sys'); else if(m.content.startsWith('[')) bolla(m.content,'sys'); else { const d=bolla(m.content,'u'); if(m.img) aggImg(d,m.img); } }
   else { if(m.content.startsWith('ESEGUI>')) bolla('⚙️ comando: '+m.content.slice(7).trim(),'sys'); else bolla(m.content,'n'); }
@@ -712,15 +729,78 @@ def cerca_web(q):
         req = urllib.request.Request(url, headers={"user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)"})
         with urllib.request.urlopen(req, timeout=20) as r:
             doc = r.read().decode("utf-8", "ignore")
-        frammenti = re.findall(r'result-snippet[^>]*>(.*?)</td>', doc, re.DOTALL)
+        pulisci = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+        titoli = [pulisci(t) for t in re.findall(r"class=['\"]result-link['\"][^>]*>(.*?)</a>", doc, re.DOTALL)]
+        frammenti = [pulisci(f) for f in re.findall(r'result-snippet[^>]*>(.*?)</td>', doc, re.DOTALL)]
         out = []
-        for f in frammenti[:5]:
-            testo = html.unescape(re.sub(r"<[^>]+>", "", f)).strip()
-            if testo:
-                out.append("• " + testo)
+        for i, f in enumerate(frammenti[:6]):
+            if not f:
+                continue
+            tit = titoli[i] if i < len(titoli) else ""
+            out.append("• " + (tit + ": " if tit else "") + f)
         return "\n".join(out) if out else "(nessun risultato trovato)"
     except Exception:
         return "(ricerca non riuscita)"
+
+
+def _sembra_italiano(t):
+    t = " " + t.lower() + " "
+    return sum(t.count(w) for w in (" il ", " la ", " che ", " di ", " è ", " per ", " non ", " sono ")) >= 3
+
+
+def ragiona(storia):
+    # "Ragiona": 1) decide se cercare su internet, 2) cerca, 3) ragiona passo passo, 4) risponde in italiano.
+    domanda = ""
+    for m in reversed(storia):
+        if m.get("role") == "user" and not str(m.get("content", "")).startswith("["):
+            domanda = str(m.get("content", ""))
+            break
+    query, risultati = None, ""
+    try:
+        dec = _chiama(MODELLO, {"role": "system", "content":
+            "Decidi se, per rispondere in modo corretto, serve cercare su internet "
+            "(fatti, notizie, date, numeri, persone, prezzi, cose recenti o che potresti non sapere bene). "
+            "Rispondi SOLO con: NO   oppure   CERCA: parole chiave da cercare"},
+            [{"role": "user", "content": domanda}])
+        if dec.upper().startswith("CERCA"):
+            query = dec.split(":", 1)[1].strip() if ":" in dec else domanda
+    except Exception:
+        pass
+    if query:
+        risultati = cerca_web(query)
+    sis = {"role": "system", "content":
+        "Sei Nova. Pensa con calma, passo passo: capisci la domanda, controlla i fatti, "
+        "considera i possibili errori, poi scrivi una risposta eccellente, chiara e CORRETTA, in italiano semplice. "
+        "Se ci sono risultati dal web, basati su quelli e non inventare nulla; se non bastano, dillo."}
+    msgs = _messaggi(storia[-12:])
+    if risultati and msgs:
+        msgs[-1] = dict(msgs[-1])
+        msgs[-1]["content"] = (msgs[-1]["content"] + "\n\n[Risultati dal web per \"" + query + "\"]\n" + risultati)
+    try:
+        testo = togli_think(_chiama(MODELLI["ragiona"], sis, msgs))
+    except Exception:
+        testo = ""
+    if not testo:   # modello che ragiona non pronto: uso quello base con lo stesso metodo
+        testo = togli_think(_chiama(MODELLO, sis, msgs))
+    if testo and risultati and "nessun risultato" not in risultati and "non riuscita" not in risultati:
+        # Controllo finale: tengo solo quello che i risultati confermano (niente dettagli inventati).
+        try:
+            controllata = _chiama(MODELLO, {"role": "system", "content":
+                "Sei un controllore di fatti. Ti do una DOMANDA, dei RISULTATI DAL WEB e una RISPOSTA. "
+                "Riscrivi la risposta in italiano semplice tenendo SOLO le informazioni confermate dai risultati. "
+                "Se un dettaglio (numero, punteggio, data, nome) non c'è nei risultati o è diverso, correggilo con quello dei risultati "
+                "oppure toglilo. Non aggiungere niente di nuovo. Rispondi SOLO con la risposta finale."},
+                [{"role": "user", "content": "DOMANDA:\n" + domanda + "\n\nRISULTATI DAL WEB:\n" + risultati +
+                  "\n\nRISPOSTA DA CONTROLLARE:\n" + testo}])
+            if controllata and len(controllata) > 20:
+                testo = controllata
+        except Exception:
+            pass
+    if testo and not _sembra_italiano(testo):
+        testo = _in_italiano(testo)
+    if query:
+        testo = "🔎 Ho cercato su internet: «" + query + "»\n\n" + testo
+    return testo
 
 
 def chiama_modello(storia, modo=MODO_DEFAULT):
@@ -772,6 +852,8 @@ def chiama_modello(storia, modo=MODO_DEFAULT):
 def chiama_con_ricerca(storia, modo=MODO_DEFAULT):
     # Se il modello scrive CERCA>, faccio la ricerca web e gli ridò i risultati (max 2 giri).
     storia = list(storia)
+    if modo == "ragiona" and not any(m.get("img") for m in storia[-6:]):
+        return ragiona(storia)
     for _ in range(2):
         testo = chiama_modello(storia, modo)
         query = None

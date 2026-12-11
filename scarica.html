@@ -2,131 +2,207 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scarica Nova</title>
+<meta name="theme-color" content="#1c1b19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
  *{box-sizing:border-box}
- :root{--bg:#262624;--panel:#302f2c;--panel2:#3b3936;--line:#3a3733;--text:#f3f0ea;--muted:#938d83;--accent:#d97757;--accent2:#c25c3c}
- body{margin:0;font-family:'Inter',-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;line-height:1.55}
- .wrap{max-width:620px;margin:0 auto;padding:40px 20px 70px}
- .logo{font-size:34px;font-weight:800;letter-spacing:-.02em;text-align:center}
- .logo span{color:var(--accent)}
- .sub{text-align:center;color:var(--muted);margin:8px 0 28px;font-size:16px}
- .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}
- h3{margin:0 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
- .big{font-size:22px;font-weight:700;margin:6px 0}
- .os{font-size:18px;font-weight:600}
- .segmenti{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
- .segmenti button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 14px;font-size:14px;font-weight:600;border-radius:11px;cursor:pointer}
- .segmenti button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
- .modello{font-size:28px;font-weight:800;color:var(--accent);margin:4px 0}
- .desc{color:var(--muted);font-size:14.5px}
- .cmd{position:relative;background:#15140f;color:#9fe39f;padding:14px 46px 14px 14px;border-radius:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap;word-break:break-all;margin-top:14px}
- .copia{position:absolute;top:8px;right:8px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer}
- a.btn,button.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;margin-top:14px}
- a.btn:hover,button.btn:hover{background:var(--accent2)}
- .passi{font-size:14.5px;color:var(--muted);padding-left:20px;margin:8px 0 0}
- .passi li{margin:6px 0}
- .nota{font-size:13px;color:var(--muted);text-align:center;margin-top:22px}
- .online{text-align:center;margin-top:10px}
- .online a{color:var(--accent)}
+ :root{--bg:#1c1b19;--panel:#262523;--panel2:#302f2c;--line:#3a3733;--text:#f5f2ec;--muted:#9a948a;--accent:#d97757;--accent2:#e8956f;--ok:#7fd49a}
+ html{scroll-behavior:smooth}
+ body{margin:0;font-family:'Inter',-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;letter-spacing:-.011em;line-height:1.55;overflow-x:hidden}
+ /* luce morbida dietro */
+ .alone{position:fixed;inset:-30% -10% auto;height:80vh;pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side at 30% 40%,rgba(217,119,87,.28),transparent 70%),
+             radial-gradient(closest-side at 75% 30%,rgba(140,110,220,.18),transparent 70%);filter:blur(30px);animation:respira 9s ease-in-out infinite alternate}
+ @keyframes respira{to{transform:translateY(30px) scale(1.06)}}
+ @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 20px 80px}
+ nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px}
+ .marchio{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px}
+ .stella{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#b0563a);color:#fff;font-size:17px;box-shadow:0 6px 20px rgba(217,119,87,.4)}
+ nav a{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500}
+ nav a:hover{color:var(--text)}
+ /* titolo */
+ .hero{text-align:center;animation:entra .6s ease both}
+ .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted);margin-bottom:22px}
+ .pill b{color:var(--ok);font-weight:600}
+ h1{font-size:clamp(38px,7vw,62px);line-height:1.04;letter-spacing:-.04em;font-weight:900;margin:0}
+ h1 .grad{background:linear-gradient(100deg,var(--accent2),var(--accent) 45%,#b98cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .sub{color:var(--muted);font-size:18px;max-width:520px;margin:18px auto 0}
+ .grande{display:inline-flex;align-items:center;gap:10px;margin-top:30px;background:linear-gradient(135deg,var(--accent),#c4603f);color:#fff;border:0;border-radius:15px;padding:16px 26px;font:700 17px 'Inter',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 10px 30px rgba(217,119,87,.35);transition:transform .15s,box-shadow .15s}
+ .grande:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(217,119,87,.45)}
+ .piccolo{display:block;margin-top:12px;font-size:13.5px;color:var(--muted)}
+ /* schede */
+ .sez{margin-top:70px;animation:entra .6s ease both}
+ .sez h2{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}
+ .sez .desc{color:var(--muted);margin:0 0 20px}
+ .card{background:linear-gradient(180deg,var(--panel),#22211f);border:1px solid var(--line);border-radius:20px;padding:24px}
+ .segmenti{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+ .segmenti button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:13px 6px;font:600 14.5px 'Inter',sans-serif;border-radius:12px;cursor:pointer;transition:all .15s}
+ .segmenti button:hover{border-color:var(--muted)}
+ .segmenti button.sel{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(217,119,87,.35)}
+ .risultato{display:flex;gap:20px;align-items:center;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+ .cerchio{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;
+  background:conic-gradient(var(--accent) var(--p,40%),var(--panel2) 0);position:relative;transition:--p .4s}
+ .cerchio::after{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--panel)}
+ .cerchio span{position:relative;z-index:1}
+ .modello{font-size:25px;font-weight:800;letter-spacing:-.02em}
+ .modello small{font-size:14px;color:var(--accent2);font-weight:600;margin-left:6px}
+ .mdesc{color:var(--muted);font-size:14.5px;margin-top:3px}
+ /* comando */
+ .cmd{position:relative;background:#121110;border:1px solid var(--line);color:#a8e8b4;padding:16px 92px 16px 16px;border-radius:14px;font:13.5px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;margin-top:12px}
+ .cmd::before{content:'$ ';color:var(--muted)}
+ .copia{position:absolute;top:10px;right:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 12px;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+ .copia.fatto{background:var(--ok);color:#10200f;border-color:var(--ok)}
+ .come{font-weight:600}
+ .secondario{display:inline-block;margin-top:14px;color:var(--accent2);font-weight:600;font-size:14.5px;text-decoration:none}
+ .secondario:hover{text-decoration:underline}
+ /* passi */
+ .passi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ .passo{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+ .num{width:30px;height:30px;border-radius:9px;background:rgba(217,119,87,.15);color:var(--accent2);display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+ .passo b{display:block;margin-bottom:4px}
+ .passo span{color:var(--muted);font-size:14px}
+ /* cose belle */
+ .griglia{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+ .cosa{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;transition:border-color .2s,transform .2s}
+ .cosa:hover{border-color:#57524b;transform:translateY(-2px)}
+ .cosa .ic{font-size:24px}
+ .cosa b{display:block;margin:10px 0 3px}
+ .cosa span{color:var(--muted);font-size:14px}
+ footer{margin-top:70px;text-align:center;color:var(--muted);font-size:13.5px}
+ footer a{color:var(--accent2);text-decoration:none;font-weight:600}
+ @media(max-width:600px){
+  .segmenti{grid-template-columns:repeat(3,1fr)}
+  .passi,.griglia{grid-template-columns:1fr}
+  .risultato{flex-direction:column;text-align:center}
+  nav{margin-bottom:36px}
+ }
 </style></head><body>
+<div class="alone"></div>
 <div class="wrap">
- <div class="logo">✦ <span>Nova</span></div>
- <div class="sub">La tua intelligenza artificiale, sul tuo computer. Gratis e tutta tua.</div>
+ <nav>
+  <div class="marchio"><span class="stella">✦</span> Nova</div>
+  <a href="./">Usa online →</a>
+ </nav>
 
- <div class="card">
-  <h3>Il tuo computer</h3>
-  <div class="os" id="os">Sto guardando…</div>
- </div>
+ <section class="hero">
+  <div class="pill">● <b>Gratis</b> · funziona senza internet</div>
+  <h1>La tua AI,<br><span class="grad">sul tuo computer.</span></h1>
+  <p class="sub">Nova chatta, ragiona, cerca sul web e guarda le foto. Gira tutta sul tuo PC: le tue chat restano tue.</p>
+  <a class="grande" href="#installa" id="bottoneOs">⬇ Scarica Nova</a>
+  <span class="piccolo" id="os">Sto guardando che computer hai…</span>
+ </section>
 
- <div class="card">
-  <h3>Quanta memoria (RAM) hai?</h3>
-  <div class="desc">Più RAM hai, più Nova è "intelligente". Se non lo sai, lascia quello scelto.</div>
-  <div class="segmenti" id="ram">
-   <button data-r="8">8 GB</button>
-   <button data-r="16">16 GB</button>
-   <button data-r="32">32 GB</button>
-   <button data-r="64">64 GB</button>
-   <button data-r="128">128+ GB</button>
+ <section class="sez" id="installa">
+  <h2>1 · Quanta RAM hai?</h2>
+  <p class="desc">Più memoria hai, più Nova è sveglia. Se non lo sai, lascia quella scelta.</p>
+  <div class="card">
+   <div class="segmenti" id="ram">
+    <button data-r="8">8 GB</button>
+    <button data-r="16">16 GB</button>
+    <button data-r="32">32 GB</button>
+    <button data-r="64">64 GB</button>
+    <button data-r="128">128+</button>
+   </div>
+   <div class="risultato">
+    <div class="cerchio" id="cerchio"><span id="mld">8</span></div>
+    <div>
+     <div class="modello"><span id="nomeModello">Nova 8</span><small id="sottoModello">8 miliardi</small></div>
+     <div class="mdesc" id="descModello"></div>
+    </div>
+   </div>
   </div>
- </div>
+ </section>
 
- <div class="card">
-  <h3>Avrai</h3>
-  <div class="modello" id="nomeModello">Nova 8</div>
-  <div class="desc" id="descModello"></div>
- </div>
+ <section class="sez">
+  <h2>2 · Installa</h2>
+  <p class="desc come" id="comeOs"></p>
+  <div class="cmd" id="cmd"><button class="copia" onclick="copia()">Copia</button><span id="cmdTxt"></span></div>
+  <a class="secondario" id="scaricaScript" href="#">Oppure scarica il file di installazione ↓</a>
+ </section>
 
- <div class="card">
-  <h3>Installa (copia e incolla questo)</h3>
-  <div class="desc" id="comeOs"></div>
-  <div class="cmd" id="cmd"><button class="copia" onclick="copia()">copia</button><span id="cmdTxt"></span></div>
-  <a class="btn" id="scaricaScript" href="#">⬇️ Oppure scarica l'installatore</a>
- </div>
+ <section class="sez">
+  <h2>Cosa succede</h2>
+  <p class="desc">Fa tutto da solo, in pochi minuti.</p>
+  <div class="passi">
+   <div class="passo"><div class="num">1</div><b>Installa il motore</b><span>Mette Ollama, che fa girare Nova.</span></div>
+   <div class="passo"><div class="num">2</div><b>Scarica il cervello</b><span>Prende il modello giusto per la tua RAM.</span></div>
+   <div class="passo"><div class="num">3</div><b>Apre la chat</b><span>Nova si apre nel browser, pronta.</span></div>
+  </div>
+ </section>
 
- <div class="card">
-  <h3>Come funziona</h3>
-  <ol class="passi">
-   <li>Installa <b>Ollama</b> (il "motore" che fa girare Nova).</li>
-   <li>Scarica il modello giusto per la tua RAM.</li>
-   <li>Avvia Nova e apre la chat nel browser.</li>
-  </ol>
- </div>
+ <section class="sez">
+  <h2>Cosa sa fare</h2>
+  <p class="desc">Quattro modi di pensare, scegli tu.</p>
+  <div class="griglia">
+   <div class="cosa"><div class="ic">⚡</div><b>Veloce</b><span>Risposte immediate per le cose semplici.</span></div>
+   <div class="cosa"><div class="ic">🧠</div><b>Ragiona</b><span>Pensa passo per passo sui problemi difficili.</span></div>
+   <div class="cosa"><div class="ic">🔎</div><b>Cerca sul web</b><span>Se non sa una cosa, la cerca da sola.</span></div>
+   <div class="cosa"><div class="ic">🖼️</div><b>Guarda le foto</b><span>Allega un'immagine e Nova te la spiega.</span></div>
+  </div>
+ </section>
 
- <div class="online">Non vuoi installare niente? <a href="./">Usa Nova online →</a></div>
- <div class="nota">Nova gira tutta sul tuo computer: le tue chat restano tue.</div>
+ <footer>Dal telefono? <a href="./">Usa Nova online →</a><br><br>✦ Nova — fatta con cura, gira sul tuo computer.</footer>
 </div>
 
 <script>
 const BASE_URL = "https://occhionascosto1-bit.github.io/nova";
 const MODELLI = {
- 8:  {nome:"Nova 3",  mld:"3 miliardi",  ollama:"llama3.2:3b",   desc:"Leggera e veloce. Perfetta per chiacchierare e aiuti veloci."},
- 16: {nome:"Nova 8",  mld:"8 miliardi",  ollama:"qwen2.5:7b",    desc:"Equilibrata: capisce bene e risponde in buon italiano."},
- 32: {nome:"Nova 14", mld:"14 miliardi", ollama:"qwen2.5:14b",   desc:"Più sveglia: ragiona meglio sulle cose difficili."},
- 64: {nome:"Nova 32", mld:"32 miliardi", ollama:"qwen2.5:32b",   desc:"Potente: risposte profonde e precise."},
- 128:{nome:"Nova 72", mld:"72 miliardi", ollama:"qwen2.5:72b",   desc:"Enorme: il massimo che puoi avere da solo."}
+ 8:  {nome:"Nova 3",  n:3,  mld:"3 miliardi",  desc:"Leggera e veloce. Perfetta per chiacchierare e aiuti veloci."},
+ 16: {nome:"Nova 8",  n:8,  mld:"8 miliardi",  desc:"Equilibrata: capisce bene e risponde in buon italiano."},
+ 32: {nome:"Nova 14", n:14, mld:"14 miliardi", desc:"Più sveglia: ragiona meglio sulle cose difficili."},
+ 64: {nome:"Nova 32", n:32, mld:"32 miliardi", desc:"Potente: risposte profonde e precise."},
+ 128:{nome:"Nova 72", n:72, mld:"72 miliardi", desc:"Enorme: il massimo che puoi avere da solo."}
 };
 let ram = 16;
 
 function rilevaOS(){
  const u = navigator.userAgent;
  if(/Windows/i.test(u)) return "windows";
- if(/Mac/i.test(u) && !/iPhone|iPad/i.test(u)) return "mac";
- if(/Linux|X11/i.test(u) && !/Android/i.test(u)) return "linux";
- if(/Android/i.test(u)) return "android";
  if(/iPhone|iPad/i.test(u)) return "ios";
+ if(/Android/i.test(u)) return "android";
+ if(/Mac/i.test(u)) return "mac";
+ if(/Linux|X11/i.test(u)) return "linux";
  return "sconosciuto";
 }
 const OS = rilevaOS();
-const NOMI = {mac:"Mac (macOS)", windows:"Windows", linux:"Linux", android:"Android", ios:"iPhone / iPad", sconosciuto:"questo dispositivo"};
-document.getElementById('os').textContent = "Sembra: " + NOMI[OS];
+const NOMI = {mac:"Mac", windows:"Windows", linux:"Linux", android:"Android", ios:"iPhone / iPad", sconosciuto:"questo dispositivo"};
+const telefono = (OS==="android"||OS==="ios");
+document.getElementById('os').textContent = telefono
+  ? "Sei su "+NOMI[OS]+": Nova si installa su un computer. Dal telefono usala online."
+  : "Per "+NOMI[OS]+" · gratis · nessun account";
+document.getElementById('bottoneOs').textContent = telefono ? "✦ Usa Nova online" : "⬇ Scarica per "+NOMI[OS];
+if(telefono) document.getElementById('bottoneOs').href = "./";
 
-// stima RAM se il browser la dà (approssimata)
-if(navigator.deviceMemory){ if(navigator.deviceMemory>=8) ram=16; else ram=8; }
+if(navigator.deviceMemory){ ram = navigator.deviceMemory>=8 ? 16 : 8; }
 
-function cmdPerOs(m){
- if(OS==="windows"){
-  return 'powershell -c "irm '+BASE_URL+'/install-nova.ps1 | iex"';
- }
- // mac / linux
+function cmdPerOs(){
+ if(OS==="windows") return 'powershell -c "irm '+BASE_URL+'/install-nova.ps1 | iex"';
  return 'curl -fsSL '+BASE_URL+'/install-nova.sh | NOVA_RAM='+ram+' bash';
 }
 function aggiorna(){
  const m = MODELLI[ram];
  document.getElementById('nomeModello').textContent = m.nome;
- document.getElementById('descModello').textContent = m.mld + " di parametri — " + m.desc;
+ document.getElementById('sottoModello').textContent = m.mld+" di parametri";
+ document.getElementById('descModello').textContent = m.desc;
+ document.getElementById('mld').textContent = m.n+"B";
+ document.getElementById('cerchio').style.setProperty('--p', Math.round(Math.sqrt(m.n/72)*100)+'%');
  document.querySelectorAll('#ram button').forEach(b=>b.classList.toggle('sel', +b.dataset.r===ram));
- const su = (OS==="windows") ? "Apri PowerShell e incolla:" :
-            (OS==="android"||OS==="ios") ? "Nova si installa su un computer (Mac/Windows/Linux). Dal telefono usa Nova online qui sotto." :
-            "Apri il Terminale e incolla:";
- document.getElementById('comeOs').textContent = su;
- document.getElementById('cmdTxt').textContent = cmdPerOs(m);
- const script = OS==="windows" ? "/install-nova.ps1" : "/install-nova.sh";
- document.getElementById('scaricaScript').href = BASE_URL + script;
+ document.getElementById('comeOs').textContent =
+   OS==="windows" ? "Apri PowerShell, incolla questo e premi Invio:" :
+   telefono ? "Da fare su un computer: apri il Terminale e incolla:" :
+   "Apri il Terminale, incolla questo e premi Invio:";
+ document.getElementById('cmdTxt').textContent = cmdPerOs();
+ document.getElementById('scaricaScript').href = BASE_URL + (OS==="windows" ? "/install-nova.ps1" : "/install-nova.sh");
 }
 document.querySelectorAll('#ram button').forEach(b=> b.onclick=()=>{ ram=+b.dataset.r; aggiorna(); });
-function copia(){ navigator.clipboard.writeText(document.getElementById('cmdTxt').textContent).then(()=>{ const b=document.querySelector('.copia'); b.textContent='copiato!'; setTimeout(()=>b.textContent='copia',1500); }); }
+function copia(){
+ navigator.clipboard.writeText(document.getElementById('cmdTxt').textContent).then(()=>{
+  const b=document.querySelector('.copia'); b.textContent='Copiato ✓'; b.classList.add('fatto');
+  setTimeout(()=>{b.textContent='Copia'; b.classList.remove('fatto');},1600);
+ });
+}
 aggiorna();
 </script>
 </body></html>
