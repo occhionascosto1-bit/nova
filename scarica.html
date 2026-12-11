@@ -89,7 +89,7 @@
  <section class="hero">
   <div class="pill">● <b>Gratis</b> · funziona senza internet</div>
   <h1>La tua AI,<br><span class="grad">sul tuo computer.</span></h1>
-  <p class="sub">Nova chatta, ragiona, cerca sul web e guarda le foto. Gira tutta sul tuo PC: le tue chat restano tue.</p>
+  <p class="sub">Nova chatta, ragiona, cerca sul web e guarda le foto. Gira sul tuo PC. Con il tuo codice ritrovi le stesse chat anche sul telefono, sempre sincronizzate.</p>
   <a class="grande" href="#installa" id="bottoneOs">⬇ Scarica Nova</a>
   <span class="piccolo" id="os">Sto guardando che computer hai…</span>
  </section>
@@ -172,7 +172,7 @@ const telefono = (OS==="android"||OS==="ios");
 document.getElementById('os').textContent = telefono
   ? (OS==="ios" ? "Su iPhone: apri Nova, tocca Condividi e poi “Aggiungi alla schermata Home”. Diventa un'app!"
                : "Su Android: apri Nova, tocca ⚙️ e poi “📲 Installa app”. Diventa un'app!")
-  : "Per "+NOMI[OS]+" · gratis · nessun account";
+  : "Per "+NOMI[OS]+" · gratis · un codice per PC e telefono";
 document.getElementById('bottoneOs').textContent = telefono ? "📲 Apri Nova e installala" : "⬇ Scarica per "+NOMI[OS];
 if(telefono) document.getElementById('bottoneOs').href = "./";
 
