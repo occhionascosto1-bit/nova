@@ -28,12 +28,30 @@ ULTRA_STATO = os.path.join(BASE, "data", "nova-ultra-stato.json")
 PASS_FILE = os.path.join(BASE, "data", "nova-chat-pass.txt")
 CHATS_FILE = os.path.join(BASE, "data", "nova-chat-chats.json")
 ICON_FILE = os.path.join(BASE, "data", "nova-icon.png")
+ICON192 = os.path.join(BASE, "data", "nova-icon-192.png")
 PROFILO_FILE = os.path.join(BASE, "data", "nova-profilo.json")
 MANIFEST = json.dumps({
-    "name": "Nova", "short_name": "Nova", "start_url": "/", "display": "standalone",
-    "background_color": "#0b0f1a", "theme_color": "#0b0f1a",
-    "icons": [{"src": "/icona.png", "sizes": "512x512", "type": "image/png"}],
+    "id": "/", "name": "Nova", "short_name": "Nova", "description": "La tua AI personale",
+    "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
+    "background_color": "#262624", "theme_color": "#262624",
+    "icons": [
+        {"src": "/icona192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/icona.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
 })
+# service worker: serve per far installare Nova come app (Android/computer)
+SW_JS = """
+const CACHE='nova-v1';
+self.addEventListener('install',e=>{self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET') return;
+  e.respondWith(fetch(e.request).catch(()=>new Response(
+    '<meta name=viewport content=\"width=device-width\"><body style=\"background:#262624;color:#eee;font-family:sans-serif;text-align:center;padding-top:30vh\"><h2>✦ Nova</h2><p>Sei offline. Riprova quando torna internet.</p>',
+    {headers:{'content-type':'text/html; charset=utf-8'}})));
+});
+"""
 
 
 def leggi_chats():
@@ -120,7 +138,7 @@ PAGINA = r"""<!doctype html><html lang="it"><head>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nova">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b0f1a">
+<meta name="theme-color" content="#262624">
 <link rel="apple-touch-icon" href="/icona.png">
 <link rel="icon" href="/icona.png">
 <link rel="manifest" href="/manifest.json">
@@ -318,6 +336,13 @@ PAGINA = r"""<!doctype html><html lang="it"><head>
     <button data-t="chiaro">Chiaro</button>
     <button data-t="auto">Auto</button>
    </div>
+  </div>
+  <div class="sub">APP</div>
+  <div class="riga2"><span>Nova sul telefono / computer</span>
+   <button id="btnInstalla" onclick="installaApp()" style="background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 14px inherit;cursor:pointer">📲 Installa app</button>
+  </div>
+  <div id="istrIOS" style="display:none;font-size:13.5px;color:var(--muted);margin:8px 0 4px;line-height:1.5">
+   Su iPhone: tocca <b>Condividi</b> <span style="font-size:16px">⎋</span> in basso in Safari, poi <b>“Aggiungi alla schermata Home”</b>. Nova apparirà come un'app.
   </div>
   <div class="sub">NOVA ULTRA — LIMITI</div>
   <div id="ultraBox">
@@ -574,6 +599,19 @@ function schermoIntero(){
 }
 
 // ---- impostazioni + barre Ultra ----
+// ---- installa come app ----
+let promptInst=null;
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); promptInst=e; });
+const giaApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const suIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function installaApp(){
+ if(giaApp){ alert('Nova è già installata come app ✓'); return; }
+ if(promptInst){ promptInst.prompt(); const r=await promptInst.userChoice; promptInst=null;
+   if(r.outcome==='accepted') document.getElementById('btnInstalla').textContent='Installata ✓'; return; }
+ if(suIOS){ document.getElementById('istrIOS').style.display='block'; return; }
+ alert('Dal menu del browser (⋮) scegli "Installa app" oppure "Aggiungi a schermata Home".');
+}
 function apriImp(){ document.getElementById('imp').classList.add('ap'); caricaUltra(); }
 function chiudiImp(){ document.getElementById('imp').classList.remove('ap'); }
 async function caricaUltra(){
@@ -913,9 +951,16 @@ class H(BaseHTTPRequestHandler):
                 "pausaMin": (int((s["pausa_fino"] - now) / 60) + 1) if in_pausa else 0,
             })
             return
-        if self.path.split("?")[0] == "/icona.png":
+        if self.path.split("?")[0] == "/sw.js":
+            data = SW_JS.encode()
+            self.send_response(200); self.send_header("content-type", "application/javascript")
+            self.send_header("cache-control", "no-cache")
+            self.send_header("content-length", str(len(data))); self.end_headers()
+            self.wfile.write(data); return
+        if self.path.split("?")[0] in ("/icona.png", "/icona192.png"):
             try:
-                with open(ICON_FILE, "rb") as f:
+                f_ico = ICON192 if "192" in self.path and os.path.exists(ICON192) else ICON_FILE
+                with open(f_ico, "rb") as f:
                     data = f.read()
             except Exception:
                 data = b""

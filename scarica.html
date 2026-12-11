@@ -170,9 +170,10 @@ const OS = rilevaOS();
 const NOMI = {mac:"Mac", windows:"Windows", linux:"Linux", android:"Android", ios:"iPhone / iPad", sconosciuto:"questo dispositivo"};
 const telefono = (OS==="android"||OS==="ios");
 document.getElementById('os').textContent = telefono
-  ? "Sei su "+NOMI[OS]+": Nova si installa su un computer. Dal telefono usala online."
+  ? (OS==="ios" ? "Su iPhone: apri Nova, tocca Condividi e poi “Aggiungi alla schermata Home”. Diventa un'app!"
+               : "Su Android: apri Nova, tocca ⚙️ e poi “📲 Installa app”. Diventa un'app!")
   : "Per "+NOMI[OS]+" · gratis · nessun account";
-document.getElementById('bottoneOs').textContent = telefono ? "✦ Usa Nova online" : "⬇ Scarica per "+NOMI[OS];
+document.getElementById('bottoneOs').textContent = telefono ? "📲 Apri Nova e installala" : "⬇ Scarica per "+NOMI[OS];
 if(telefono) document.getElementById('bottoneOs').href = "./";
 
 if(navigator.deviceMemory){ ram = navigator.deviceMemory>=8 ? 16 : 8; }
